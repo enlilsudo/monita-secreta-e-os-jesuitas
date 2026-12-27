@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="nocturne">
+  <title>A Pedra e a Sombra — Igreja de Gesù e a História da Monita Secreta</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js" defer></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Fundo preto transparente & superfícies translúcidas em camadas */
+      --canvas-base: #040405;
+      --background: rgba(6, 6, 8, 0.84);
+      --surface-container-low: rgba(14, 14, 17, 0.72);
+      --surface-container: rgba(20, 20, 24, 0.78);
+      --surface-container-high: rgba(30, 30, 36, 0.88);
+      --surface-glass: rgba(10, 10, 12, 0.68);
+
+      /* Tipografia */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #b2b8c4;
+
+      /* Bordas e divisores */
+      --outline: #5e5342;
+      --outline-variant: rgba(223, 170, 91, 0.22);
+      --outline-subtle: rgba(242, 236, 225, 0.10);
+
+      /* Acentos */
+      --primary: #dfaa5b;
+      --on-primary: #0a0907;
+      --primary-container: rgba(223, 170, 91, 0.14);
+      --on-primary-container: #f7e1bc;
+      --secondary: #8c96a6;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Semânticos */
+      --positive: #52d19c;
+      --warning: #e6b450;
+      --focus: #dfaa5b;
+
+      /* Séries de dados */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #596375;
+
+      /* Fontes */
+      --font-headline: 'EB Garamond', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Escala tipográfica (Narrative) */
+      --display-size: clamp(2.6rem, 1.5rem + 4.2vw, 4.65rem);
+      --headline-size: clamp(1.875rem, 1.25rem + 2.1vw, 2.65rem);
+      --subhead-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+      --body-size: clamp(1.04rem, 0.98rem + 0.22vw, 1.15rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Formas e efeitos */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 9999px;
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --hairline-soft: 1px solid var(--outline-subtle);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.06);
+      --brass-glow: radial-gradient(circle at 86% 8%, rgba(223, 170, 91, 0.11), transparent 46%);
+      --obsidian-wash: radial-gradient(ellipse at 18% 45%, rgba(124, 196, 232, 0.06), transparent 52%);
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --positive-tint: color-mix(in srgb, var(--positive) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.07em;
+
+      /* Escala de espaçamento (base 4pt) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Movimento */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 140ms;
+      --dur-short: 240ms;
+      --dur-long: 440ms;
+    }
+
+    /* Reset obrigatório */
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--canvas-base);
+      background-image: var(--brass-glow), var(--obsidian-wash);
+      background-attachment: scroll;
+      scroll-behavior: smooth;
+    }
+    body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.64;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    /* Foco visível acessível */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Estrutura principal fluida sem travas de rolagem */
+    .page-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: var(--space-lg) var(--space-lg) var(--space-3xl);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+    }
+    .page-shell * { min-width: 0; }
+
+    /* Cabeçalho / Hero */
+    .hero-header {
+      background-color: var(--surface-glass);
+      background-image: var(--brass-glow);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: clamp(1.75rem, 3vw, 3.25rem);
+      backdrop-filter: blur(12px);
+    }
+
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .hero-title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--display-size);
+      line-height: 1.06;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: var(--space-md) 0 var(--space-sm);
+      max-width: 22ch;
+    }
+    .hero-title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: 0 0 var(--space-lg);
+    }
+
+    .hero-lede {
+      font-size: clamp(1.08rem, 1rem + 0.35vw, 1.25rem);
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: 0 0 var(--space-xl);
+      line-height: 1.65;
+    }
+
+    /* Métricas de abertura */
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-xl);
+    }
+    .metric-tile {
+      background: var(--surface-container-low);
+      border: var(--hairline-soft);
+      border-top: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      box-shadow: var(--panel-highlight);
+    }
+    .metric-tile .metric-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .metric-tile .metric-val {
+      font-family: var(--font-headline);
+      font-size: clamp(1.65rem, 1.3rem + 1vw, 2.2rem);
+      font-weight: 500;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      margin-bottom: var(--space-xs);
+    }
+    .metric-tile .metric-note {
+      font-size: 0.875rem;
+      color: var(--tertiary);
+      line-height: 1.4;
+    }
+
+    /* Sumário interativo com salto fluido (sem travar rolagem) */
+    .chapter-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-lg);
+      border-top: var(--hairline-soft);
+    }
+    .chapter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.04em;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .chapter-pill:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .chapter-pill .pill-num {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Seções narrativas */
+    .narrative-section {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding-top: var(--space-xl);
+      border-top: var(--hairline);
+    }
+
+    .section-head {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--headline-size);
+      line-height: 1.12;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: 0;
+      max-width: 34ch;
+    }
+    .section-title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    .section-deck {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .prose-block {
+      max-width: 65ch;
+      color: var(--on-surface);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .prose-block p {
+      margin: 0;
+      color: var(--on-surface-variant);
+    }
+    .prose-block p strong {
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    /* Painéis translúcidos Nocturne */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      backdrop-filter: blur(10px);
+    }
+    .observation-well {
+      background: var(--surface-glass);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    /* Layout assimétrico de dois painéis */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-grid-reverse {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Botões padrão */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+      color: var(--on-primary);
+    }
+    .btn-active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+    }
+    .badge-positive {
+      background: var(--positive-tint);
+      color: var(--positive);
+      border-color: color-mix(in srgb, var(--positive) 40%, transparent);
+    }
+    .badge-error {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 40%, transparent);
+    }
+
+    /* Módulo 1: Planta da Igreja de Gesù */
+    .gesu-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .gesu-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 440px;
+    }
+    .arch-hotspot {
+      cursor: pointer;
+      transition: opacity var(--dur-short) var(--ease-out),
+                  filter var(--dur-short) var(--ease-out);
+    }
+    .arch-hotspot:hover {
+      filter: brightness(1.22);
+    }
+    .arch-zone-ring {
+      fill: transparent;
+      stroke: var(--outline);
+      stroke-width: 1.5;
+      transition: stroke var(--dur-short) var(--ease-out),
+                  fill var(--dur-short) var(--ease-out);
+    }
+    .arch-hotspot.is-selected .arch-zone-ring {
+      stroke: var(--primary);
+      stroke-width: 2.5;
+      fill: var(--brass-tint);
+    }
+    .arch-detail-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .arch-detail-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm);
+    }
+    .arch-facts {
+      list-style: none;
+      padding: 0;
+      margin: var(--space-md) 0 0;
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .arch-facts li {
+      padding-left: var(--space-md);
+      border-left: 2px solid var(--primary);
+      color: var(--on-surface-variant);
+      font-size: 0.95rem;
+    }
+
+    /* Módulo 2: Macchina Barocca */
+    .macchina-controls {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .slider-field {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-md);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .slider-readout {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 44px;
+      cursor: pointer;
+    }
+    .macchina-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .macchina-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 400px;
+    }
+    .audio-status {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      min-height: 1.4em;
+    }
+
+    /* Módulo 3: Dossiê da Monita Secreta & Debate de Autoria */
+    .lens-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .dossier-card {
+      background: var(--surface-container-low);
+      border: var(--hairline-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+      transition: border-color var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+    }
+    .dossier-card.is-active {
+      border-color: var(--primary);
+      background: var(--surface-container-high);
+    }
+    .dossier-quote {
+      font-family: var(--font-headline);
+      font-style: italic;
+      font-size: 1.15rem;
+      line-height: 1.45;
+      color: var(--on-surface);
+      margin: 0;
+      padding-left: var(--space-md);
+      border-left: 2px solid var(--primary);
+    }
+    .dossier-analysis {
+      font-size: 0.94rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .authorship-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .authorship-panel {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Módulo 4: Mapa Vetorial & Linha do Tempo Fluida (Zero Scroll-Jacking) */
+    .diffusion-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-md);
+    }
+    .diffusion-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .map-container-well {
+      background: var(--surface-glass);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      min-height: 410px;
+      position: relative;
+    }
+    #diffusion-map {
+      width: 100%;
+      min-height: 390px;
+      display: block;
+    }
+    .map-caption-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .timeline-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .timeline-item-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-container-low);
+      border: var(--hairline-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-xs);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .timeline-item-btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+    .timeline-item-btn.is-selected {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+    .timeline-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .timeline-year {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .timeline-place {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+    .timeline-title {
+      font-weight: 600;
+      font-size: 0.98rem;
+      color: var(--on-surface);
+    }
+    .timeline-summary {
+      font-size: 0.88rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+    .milestone-spotlight {
+      margin-top: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Módulo 5: Matriz do Mito & Verificação Crítica */
+    .myth-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .myth-matrix-panel {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .myth-columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .myth-col {
+      background: var(--surface-glass);
+      border: var(--hairline-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .myth-col h4 {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: 0 0 var(--space-xs);
+    }
+    .myth-col p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Quiz / Teste de Leitura Crítica */
+    .quiz-box {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .quiz-question-card {
+      background: var(--surface-container-low);
+      border: var(--hairline-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .quiz-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .quiz-feedback {
+      font-size: 0.92rem;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border-left: 3px solid var(--outline);
+      background: var(--surface-glass);
+      color: var(--on-surface-variant);
+      display: none;
+    }
+    .quiz-feedback.is-visible { display: block; }
+    .quiz-feedback.is-correct {
+      border-left-color: var(--positive);
+      color: var(--on-surface);
+    }
+    .quiz-feedback.is-incorrect {
+      border-left-color: var(--error);
+      color: var(--on-surface);
+    }
+
+    /* Tabela historiográfica */
+    .data-table-wrap {
+      overflow-x: auto;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+    .data-table th {
+      text-align: left;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline-strong);
+    }
+    .data-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline-soft);
+      color: var(--on-surface-variant);
+      vertical-align: top;
+    }
+    .data-table td.num {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      white-space: nowrap;
+    }
+
+    /* Notas colapsáveis e rodapé de fontes */
+    details.archive-note {
+      background: var(--surface-container-low);
+      border: var(--hairline-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    details.archive-note summary {
+      cursor: pointer;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    details.archive-note p {
+      margin: var(--space-sm) 0 0;
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+    }
+
+    .sources-footer {
+      border-top: var(--hairline);
+      padding-top: var(--space-xl);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .sources-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: var(--space-sm);
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Responsividade */
+    @media (max-width: 860px) {
+      .split-grid,
+      .split-grid-reverse {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: var(--space-md) var(--space-md) var(--space-2xl);
+        gap: var(--space-xl);
+      }
+      .hero-header,
+      .panel {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- ABERTURA -->
+    <header class="hero-header">
+      <div class="coord-label">
+        <i data-lucide="compass" aria-hidden="true" style="width:15px;height:15px;"></i>
+        <span>41°53′45″ N · 12°28′47″ E — Roma · Cracóvia · Lisboa · Rio de Janeiro</span>
+      </div>
+      <h1 class="hero-title">A Pedra e a <em>Sombra</em>: A Igreja de Gesù e a História da Monita Secreta</h1>
+      <p class="deck-brass">Da arquitetura barroca da casa-mãe jesuítica em Roma à trajetória de um best-seller antijesuítico (1568–2025)</p>
+      <p class="hero-lede">
+        Enquanto em Roma a <em>Chiesa del Santissimo Nome di Gesù</em> inaugurava a linguagem visual do Barroco tridentino por meio da luz, da acústica e do ilusionismo cênico, circulava pela Europa e pelo Atlântico um opúsculo clandestino — a <em>Monita Secreta</em> — forjado para apresentar o sucesso da Companhia de Jesus como fruto de instruções ocultas e maquiavélicas. Explore os dois polos dessa história em rolagem livre.
+      </p>
+
+      <div class="hero-metrics">
+        <div class="metric-tile">
+          <div class="metric-kicker">Igreja de Gesù</div>
+          <div class="metric-val">1568–1584</div>
+          <div class="metric-note">Construção financiada por Alessandro Farnese e consagração em 25 de novembro de 1584</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-kicker">Macchina Barocca</div>
+          <div class="metric-val">17h30</div>
+          <div class="metric-note">Ritual diário de Andrea Pozzo que desce a tela do altar ao som de música sacra</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-kicker">Monita Secreta</div>
+          <div class="metric-val">1614</div>
+          <div class="metric-note">Primeira impressão em Cracóvia sob o falso selo «Notobirga, 1612»</div>
+        </div>
+        <div class="metric-tile">
+          <div class="metric-kicker">Revisão Crítica</div>
+          <div class="metric-val">2025</div>
+          <div class="metric-note">Edição crítica Brill (Maryks, Awianowicz e Grześkowiak) sobre o texto latino e polonês</div>
+        </div>
+      </div>
+
+      <nav class="chapter-nav" aria-label="Navegação pelos capítulos">
+        <a class="chapter-pill" href="#cap-arquitetura"><span class="pill-num">I</span> Igreja de Gesù</a>
+        <a class="chapter-pill" href="#cap-macchina"><span class="pill-num">II</span> Macchina Barocca</a>
+        <a class="chapter-pill" href="#cap-anatomia"><span class="pill-num">III</span> Anatomia da Monita Secreta</a>
+        <a class="chapter-pill" href="#cap-difusao"><span class="pill-num">IV</span> Difusão Geográfica (1614–2025)</a>
+        <a class="chapter-pill" href="#cap-mito"><span class="pill-num">V</span> O Mito e a Crítica</a>
+      </nav>
+    </header>
+
+    <!-- CAPÍTULO I: ARQUITETURA DA IGREJA DE GESÙ -->
+    <section id="cap-arquitetura" class="narrative-section">
+      <div class="section-head">
+        <p class="section-deck">Capítulo I · Arquitetura e Simbolismo em Roma</p>
+        <h2 class="section-title">A nave única tridentina e o <em>ilusionismo</em> da Chiesa del Gesù</h2>
+      </div>
+
+      <div class="prose-block">
+        <p>
+          Localizada na Piazza del Gesù, em Roma, a <strong>Chiesa del Santissimo Nome di Gesù</strong> é a igreja-mãe da Companhia de Jesus. Encomendada por Santo Inácio de Loyola em 1551, teve projetos iniciais de Nanni di Baccio Bigio (1551) e de Michelangelo Buonarroti (1554), antes de ganhar impulso definitivo em 1568 com o patrocínio do cardeal <strong>Alessandro Farnese</strong>.
+        </p>
+        <p>
+          Executada por <strong>Jacopo Barozzi da Vignola</strong> até sua morte e concluída por <strong>Giacomo della Porta</strong> — responsável pela cúpula e pela célebre fachada de 1575, considerada a primeira fachada plenamente barroca —, a igreja foi consagrada em 25 de novembro de 1584 e tornou-se o arquétipo mundial da arquitetura jesuítica.
+        </p>
+      </div>
+
+      <div class="panel">
+        <div class="gesu-controls" role="group" aria-label="Selecionar elemento arquitetônico da Igreja de Gesù">
+          <button type="button" class="btn btn-active" id="arch-btn-fachada" onclick="selectArchZone('fachada')">1. Fachada Barroca (1575)</button>
+          <button type="button" class="btn" id="arch-btn-nave" onclick="selectArchZone('nave')">2. Nave Única (1568–1584)</button>
+          <button type="button" class="btn" id="arch-btn-abobada" onclick="selectArchZone('abobada')">3. Afresco de Baciccio (1674–1679)</button>
+          <button type="button" class="btn" id="arch-btn-capela" onclick="selectArchZone('capela')">4. Capela de Santo Inácio (1695–1700)</button>
+        </div>
+
+        <div class="split-grid">
+          <div class="observation-well">
+            <svg class="gesu-svg" viewBox="0 0 640 420" role="img" aria-label="Esquema interativo da Igreja de Gesù em Roma">
+              <!-- Grelha arquitetônica de fundo -->
+              <defs>
+                <pattern id="archGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+                  <path d="M 32 0 L 0 0 0 32" fill="none" stroke="var(--outline-subtle)" stroke-width="0.7" />
+                </pattern>
+              </defs>
+              <rect x="0" y="0" width="640" height="420" fill="url(#archGrid)" />
+
+              <!-- Planta esquemática (Direita / Centro-Direita) e Fachada (Esquerda) -->
+              <!-- FACHADA -->
+              <g id="svg-zone-fachada" class="arch-hotspot is-selected" onclick="selectArchZone('fachada')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectArchZone('fachada');}" tabindex="0" role="button" aria-label="Inspecionar Fachada Barroca">
+                <rect class="arch-zone-ring" x="24" y="42" width="196" height="330" rx="6" />
+                <!-- Base da fachada -->
+                <rect x="44" y="210" width="156" height="140" fill="none" stroke="var(--on-surface)" stroke-width="1.6" />
+                <!-- Ordem superior + volutas -->
+                <rect x="74" y="122" width="96" height="88" fill="none" stroke="var(--on-surface)" stroke-width="1.6" />
+                <!-- Volutas laterais -->
+                <path d="M 44 210 C 44 166, 62 154, 74 150" fill="none" stroke="var(--primary)" stroke-width="2.2" />
+                <path d="M 200 210 C 200 166, 182 154, 170 150" fill="none" stroke="var(--primary)" stroke-width="2.2" />
+                <!-- Frontão triangular -->
+                <polygon points="70,122 122,74 174,122" fill="none" stroke="var(--primary)" stroke-width="2" />
+                <!-- Pilastras -->
+                <line x1="68" y1="210" x2="68" y2="350" stroke="var(--outline)" stroke-width="1.2" />
+                <line x1="94" y1="210" x2="94" y2="350" stroke="var(--outline)" stroke-width="1.2" />
+                <line x1="150" y1="210" x2="150" y2="350" stroke="var(--outline)" stroke-width="1.2" />
+                <line x1="176" y1="210" x2="176" y2="350" stroke="var(--outline)" stroke-width="1.2" />
+                <!-- Portal e Cristograma IHS -->
+                <rect x="104" y="276" width="36" height="74" fill="var(--brass-tint)" stroke="var(--primary)" stroke-width="1.6" />
+                <circle cx="122" cy="244" r="14" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.6" />
+                <text x="122" y="248" text-anchor="middle" fill="var(--primary)" font-family="var(--font-headline)" font-size="11" font-weight="600">IHS</text>
+                <text x="122" y="390" text-anchor="middle" fill="var(--tertiary)" font-family="var(--font-label)" font-size="11">FACHADA · 1575</text>
+              </g>
+
+              <!-- PLANTA EM CRUZ LATINA (Nave Única + Abóbada + Transepto/Capela + Abside) -->
+              <!-- Contorno estrutural da planta -->
+              <path d="M 278 345 L 278 168 L 245 168 L 245 96 L 315 96 L 315 54 L 545 54 L 545 96 L 605 96 L 605 168 L 572 168 L 572 345 Z"
+                    fill="none" stroke="var(--outline)" stroke-width="1.5" />
+
+              <!-- Capelas laterais rasas (sem corredores laterais) -->
+              <rect x="278" y="205" width="34" height="36" fill="none" stroke="var(--outline-subtle)" stroke-width="1.2" />
+              <rect x="278" y="250" width="34" height="36" fill="none" stroke="var(--outline-subtle)" stroke-width="1.2" />
+              <rect x="278" y="295" width="34" height="36" fill="none" stroke="var(--outline-subtle)" stroke-width="1.2" />
+              <rect x="538" y="205" width="34" height="36" fill="none" stroke="var(--outline-subtle)" stroke-width="1.2" />
+              <rect x="538" y="250" width="34" height="36" fill="none" stroke="var(--outline-subtle)" stroke-width="1.2" />
+              <rect x="538" y="295" width="34" height="36" fill="none" stroke="var(--outline-subtle)" stroke-width="1.2" />
+
+              <!-- NAVE ÚNICA -->
+              <g id="svg-zone-nave" class="arch-hotspot" onclick="selectArchZone('nave')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectArchZone('nave');}" tabindex="0" role="button" aria-label="Inspecionar Nave Única">
+                <rect class="arch-zone-ring" x="318" y="180" width="214" height="165" rx="6" />
+                <!-- Cone de visão e acústica em direção ao altar -->
+                <polygon points="348,332 502,332 454,104 396,104" fill="var(--sky-tint)" stroke="var(--tertiary)" stroke-width="1.2" stroke-dasharray="4 4" />
+                <text x="425" y="286" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="16">Nave Única Ampla</text>
+                <text x="425" y="306" text-anchor="middle" fill="var(--tertiary)" font-family="var(--font-label)" font-size="10">VISÃO + ACÚSTICA TRIDENTINA</text>
+              </g>
+
+              <!-- ABÓBADA DE BACICCIO -->
+              <g id="svg-zone-abobada" class="arch-hotspot" onclick="selectArchZone('abobada')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectArchZone('abobada');}" tabindex="0" role="button" aria-label="Inspecionar Afresco de Baciccio">
+                <rect class="arch-zone-ring" x="352" y="186" width="146" height="82" rx="40" />
+                <ellipse cx="425" cy="227" rx="56" ry="26" fill="var(--brass-tint)" stroke="var(--primary)" stroke-width="1.6" />
+                <text x="425" y="224" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="13">Triunfo do Nome</text>
+                <text x="425" y="240" text-anchor="middle" fill="var(--primary)" font-family="var(--font-label)" font-size="9">BACICCIO · 1674–79</text>
+              </g>
+
+              <!-- CAPELA DE SANTO INÁCIO (Transepto esquerdo) -->
+              <g id="svg-zone-capela" class="arch-hotspot" onclick="selectArchZone('capela')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectArchZone('capela');}" tabindex="0" role="button" aria-label="Inspecionar Capela de Santo Inácio">
+                <rect class="arch-zone-ring" x="242" y="92" width="118" height="80" rx="6" />
+                <circle cx="288" cy="132" r="18" fill="var(--brass-tint)" stroke="var(--primary)" stroke-width="1.8" />
+                <text x="288" y="136" text-anchor="middle" fill="var(--primary)" font-family="var(--font-label)" font-size="10" font-weight="600">CAPELA</text>
+                <text x="301" y="84" text-anchor="middle" fill="var(--tertiary)" font-family="var(--font-label)" font-size="10">TRANSEPTO ESQ. · POZZO</text>
+              </g>
+
+              <!-- Altar-Mor & Cúpula -->
+              <circle cx="425" cy="132" r="32" fill="none" stroke="var(--outline)" stroke-width="1.3" stroke-dasharray="3 3" />
+              <text x="425" y="136" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="9">CÚPULA</text>
+              <rect x="405" y="64" width="40" height="16" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.4" />
+              <text x="425" y="50" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">ALTAR-MOR</text>
+              <text x="425" y="390" text-anchor="middle" fill="var(--tertiary)" font-family="var(--font-label)" font-size="11">PLANTA DE NAVE ÚNICA · VIGNOLA</text>
+            </svg>
+          </div>
+
+          <div class="panel" id="arch-detail-panel">
+            <div class="arch-detail-meta">
+              <span class="badge badge-brass" id="arch-detail-year">1575</span>
+              <span class="badge" id="arch-detail-author">Giacomo della Porta</span>
+            </div>
+            <h3 class="arch-detail-title" id="arch-detail-title">A Primeira Fachada Plenamente Barroca</h3>
+            <p class="dossier-analysis" id="arch-detail-desc">
+              Concluída por Giacomo della Porta em 1575, a fachada une duas ordens arquitetônicas por meio de grandes volutas laterais — solução que seria reproduzida em igrejas jesuíticas por todo o mundo.
+            </p>
+            <ul class="arch-facts" id="arch-detail-facts">
+              <li>Ostenta o cristograma jesuíta <strong>IHS</strong> acima da entrada principal.</li>
+              <li>Flanqueada por anjos esculpidos por Bartolomeo Ammannati.</li>
+              <li>Abriga nichos com as estátuas de Santo Inácio de Loyola e São Francisco Xavier.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAPÍTULO II: A MACCHINA BAROCCA -->
+    <section id="cap-macchina" class="narrative-section">
+      <div class="section-head">
+        <p class="section-deck">Capítulo II · Engenharia Cênica no Transepto Esquerdo</p>
+        <h2 class="section-title">A <em>Macchina Barocca</em> das 17h30 na Capela de Santo Inácio</h2>
+      </div>
+
+      <div class="prose-block">
+        <p>
+          Projetada por <strong>Andrea Pozzo</strong> entre 1695 e 1700 no transepto esquerdo da igreja, a Capela de Santo Inácio de Loyola condensa a teatralidade barroca ao serviço da devoção. Sob o altar repousam os restos mortais do fundador da Ordem em uma urna de bronze dourado esculpida por <strong>Alessandro Algardi</strong>.
+        </p>
+        <p>
+          Todos os dias, pontualmente às <strong>17h30</strong>, um mecanismo oculto — a famosa <em>Macchina Barocca</em> — entra em funcionamento ao som de música sacra: a grande tela que cobre o nicho central desliza mecanicamente para baixo, revelando a monumental estátua de Santo Inácio. Acione o simulador abaixo para acompanhar o movimento cênico.
+        </p>
+      </div>
+
+      <div class="panel">
+        <div class="split-grid-reverse">
+          <div class="macchina-controls">
+            <div class="slider-field">
+              <div class="slider-label-row">
+                <label class="field-label" for="macchina-slider">Descida da tela do altar</label>
+                <span class="slider-readout" id="macchina-percent">0% · Tela fechada</span>
+              </div>
+              <input type="range" id="macchina-slider" min="0" max="100" value="0" oninput="setMacchinaStage(this.value)">
+            </div>
+
+            <div class="macchina-presets" role="group" aria-label="Etapas do ritual das 17h30">
+              <button type="button" class="btn btn-active" id="macchina-btn-0" onclick="animateMacchinaTo(0)">Estado diurno (0%)</button>
+              <button type="button" class="btn" id="macchina-btn-50" onclick="animateMacchinaTo(55)">Descida cênica (55%)</button>
+              <button type="button" class="btn btn-primary" id="macchina-btn-100" onclick="animateMacchinaTo(100)">Ritual 17h30 (100%)</button>
+            </div>
+
+            <div class="observation-well">
+              <p class="field-label" style="margin:0 0 var(--space-xs);">Leitura do mecanismo</p>
+              <p id="macchina-narration" style="margin:0;color:var(--on-surface-variant);font-size:0.95rem;">
+                Antes das 17h30, a pintura do altar de Andrea Pozzo permanece erguida diante do nicho central, ocultando a estátua de Santo Inácio acima da urna de bronze dourado de Alessandro Algardi.
+              </p>
+            </div>
+
+            <div>
+              <button type="button" class="btn" id="audio-toggle-btn" onclick="toggleSacredSound()">
+                <i data-lucide="volume-2" aria-hidden="true" style="width:16px;height:16px;"></i>
+                <span>Acionar acorde sacro (17h30)</span>
+              </button>
+              <div class="audio-status" id="audio-status" aria-live="polite" style="margin-top:var(--space-xs);"></div>
+            </div>
+          </div>
+
+          <div class="observation-well">
+            <svg class="macchina-svg" viewBox="0 0 540 380" role="img" aria-label="Corte frontal interativo da Macchina Barocca na Capela de Santo Inácio">
+              <defs>
+                <radialGradient id="altarHalo" cx="50%" cy="42%" r="48%">
+                  <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="var(--primary)" stop-opacity="0" />
+                </radialGradient>
+                <clipPath id="nicheClip">
+                  <rect x="175" y="68" width="190" height="196" rx="4" />
+                </clipPath>
+              </defs>
+
+              <!-- Arquitetura da capela (frontão e colunas de Andrea Pozzo) -->
+              <polygon points="110,56 270,18 430,56" fill="none" stroke="var(--outline)" stroke-width="1.6" />
+              <rect x="128" y="56" width="24" height="224" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.3" />
+              <rect x="388" y="56" width="24" height="224" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.3" />
+              <rect x="110" y="280" width="320" height="20" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.4" />
+
+              <!-- Aura luminosa da revelação -->
+              <circle id="macchina-halo" cx="270" cy="156" r="115" fill="url(#altarHalo)" opacity="0.08" />
+
+              <!-- Nicho profundo com estátua de Santo Inácio -->
+              <rect x="175" y="68" width="190" height="196" rx="4" fill="var(--canvas-base)" stroke="var(--primary)" stroke-width="1.5" />
+
+              <!-- Estátua estilizada do fundador dentro do nicho -->
+              <g id="statue-ignatius" opacity="0.25">
+                <!-- Resplendor -->
+                <circle cx="270" cy="112" r="24" fill="none" stroke="var(--primary)" stroke-width="1.1" stroke-dasharray="3 3" />
+                <!-- Cabeça e auréola -->
+                <circle cx="270" cy="112" r="12" fill="var(--primary)" />
+                <!-- Corpo / batina -->
+                <path d="M 244 240 L 254 134 L 286 134 L 296 240 Z" fill="var(--on-primary-container)" stroke="var(--primary)" stroke-width="1.4" />
+                <!-- Livro aberto das Constituições / IHS -->
+                <rect x="242" y="156" width="20" height="15" fill="var(--primary)" stroke="var(--on-primary)" stroke-width="1" />
+                <text x="270" y="256" text-anchor="middle" fill="var(--primary)" font-family="var(--font-label)" font-size="10">ESTÁTUA DE SANTO INÁCIO</text>
+              </g>
+
+              <!-- Pintura deslizante do altar (recortada dentro do poço mecânico) -->
+              <g clip-path="url(#nicheClip)">
+                <g id="sliding-painting" transform="translate(0, 0)">
+                  <rect x="177" y="70" width="186" height="192" fill="var(--surface-container-high)" stroke="var(--tertiary)" stroke-width="1.4" />
+                  <line x1="177" y1="70" x2="363" y2="262" stroke="var(--outline-subtle)" stroke-width="1" />
+                  <line x1="363" y1="70" x2="177" y2="262" stroke="var(--outline-subtle)" stroke-width="1" />
+                  <text x="270" y="158" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-headline)" font-size="16">Pintura do Altar</text>
+                  <text x="270" y="178" text-anchor="middle" fill="var(--tertiary)" font-family="var(--font-label)" font-size="10">PAINEL MÓVEL · POZZO</text>
+                </g>
+              </g>
+
+              <!-- Urna de bronze dourado de Alessandro Algardi (sempre visível na base) -->
+              <rect x="195" y="302" width="150" height="44" rx="4" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.8" />
+              <text x="270" y="328" text-anchor="middle" fill="var(--on-primary-container)" font-family="var(--font-label)" font-size="10">URNA DE ALGARDI (BRONZE DOURADO)</text>
+
+              <!-- Rótulos laterais -->
+              <text x="270" y="366" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="10">TRANSEPTO ESQUERDO · RITUAL DIÁRIO ÀS 17H30</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAPÍTULO III: ANATOMIA DA MONITA SECRETA -->
+    <section id="cap-anatomia" class="narrative-section">
+      <div class="section-head">
+        <p class="section-deck">Capítulo III · O Libelo Clandestino de 1614</p>
+        <h2 class="section-title">Anatomia da <em>Monita Secreta</em>: inversão, paródia e suspeita</h2>
+      </div>
+
+      <div class="prose-block">
+        <p>
+          Em agosto de 1614, circulou em Cracóvia um opúsculo latino intitulado <em>Monita privata Societatis Jesu</em>, trazendo a falsa indicação de lugar «Notobirga» e a falsa data «1612». Seu título parodiava as legítimas <em>Monita Generalia</em> — cartas de orientação espiritual e disciplinar enviadas pelo Superior Geral aos jesuítas.
+        </p>
+        <p>
+          O texto apresentava-se como instruções reservadas apenas a um círculo restrito de superiores da Companhia, alegadamente escritas em espanhol, descobertas em Pádua e enviadas a Viena e Cracóvia. Seu objetivo polêmico era explicar o rápido êxito da Ordem de Santo Inácio não pela espiritualidade ou pelo ensino, mas pela adoção sistemática do princípio maquiavélico de que «os fins justificam os meios».
+        </p>
+      </div>
+
+      <!-- Dossiê Interativo: Lente Conspiracionista vs Crítica Histórica -->
+      <div class="panel">
+        <div class="lens-toolbar">
+          <div>
+            <span class="coord-label">Dossiê textual da Monita Secreta</span>
+            <h3 style="font-family:var(--font-headline);font-size:var(--subhead-size);margin:var(--space-xs) 0 0;">Alterne a lente de leitura sobre os excertos do panfleto</h3>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:var(--space-sm);" role="group" aria-label="Modo de leitura do dossiê">
+            <button type="button" class="btn btn-active" id="lens-btn-critica" onclick="setDossierLens('critica')">Lente Crítica (Historiografia)</button>
+            <button type="button" class="btn" id="lens-btn-mito" onclick="setDossierLens('mito')">Lente Panfletária (Como era lida)</button>
+          </div>
+        </div>
+
+        <div class="dossier-grid" id="dossier-grid">
+          <!-- Renderizado via JS defensivo -->
+        </div>
+      </div>
+
+      <!-- Debate de Autoria: 1614 vs 2025 -->
+      <div class="panel">
+        <span class="coord-label">Quem escreveu a Monita Secreta?</span>
+        <h3 style="font-family:var(--font-headline);font-size:var(--subhead-size);margin:var(--space-xs) 0 var(--space-md);">Três hipóteses da lenda à edição crítica de 2025</h3>
+
+        <div class="authorship-tabs" role="tablist" aria-label="Hipóteses de autoria da Monita Secreta">
+          <button type="button" role="tab" aria-selected="true" class="btn btn-active" id="auth-tab-aquaviva" onclick="selectAuthorship('aquaviva')">Atribuição Apócrifa a Aquaviva</button>
+          <button type="button" role="tab" aria-selected="false" class="btn" id="auth-tab-zahorowski" onclick="selectAuthorship('zahorowski')">Tese Tradicional: Hieronim Zahorowski (1614)</button>
+          <button type="button" role="tab" aria-selected="false" class="btn" id="auth-tab-brill2025" onclick="selectAuthorship('brill2025')">Edição Crítica Brill (2025): Círculos Venezianos</button>
+        </div>
+
+        <div class="authorship-panel" id="authorship-panel">
+          <!-- Preenchido via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- CAPÍTULO IV: DIFUSÃO HISTÓRICA E GEOGRÁFICA (SEM BLOQUEIO DE SCROLL) -->
+    <section id="cap-difusao" class="narrative-section">
+      <div class="section-head">
+        <p class="section-deck">Capítulo IV · Trajetória Editorial e Geopolítica (1614–2025)</p>
+        <h2 class="section-title">Da Polônia ao Atlântico: a difusão da <em>Monita Secreta</em></h2>
+      </div>
+
+      <div class="prose-block">
+        <p>
+          Condenada pela Inquisição romana e posta no <em>Index</em> em dezembro de 1616 — após denúncia do padre Argenti ao rei Sigismundo III em 1615 e refutação do padre Jakob Gretser em 1618 —, a <em>Monita Secreta</em> multiplicou-se em edições latinas, traduções vernáculas e manuscritos (apógrafos) por mais de três séculos.
+        </p>
+        <p>
+          Explore livremente as fases abaixo usando os filtros, o mapa vetorial interativo ou os cartões cronológicos: <strong>a rolagem da página permanece completamente livre em todos os pontos</strong>.
+        </p>
+      </div>
+
+      <div class="panel">
+        <div class="diffusion-filter-bar">
+          <div class="diffusion-tabs" role="group" aria-label="Filtrar marcos históricos por período">
+            <button type="button" class="btn btn-active" id="epoch-btn-all" onclick="filterDiffusionEpoch('all')">Toda a Trajetória (1614–2025)</button>
+            <button type="button" class="btn" id="epoch-btn-origem" onclick="filterDiffusionEpoch('origem')">1614–1618 · Origem</button>
+            <button type="button" class="btn" id="epoch-btn-lendas" onclick="filterDiffusionEpoch('lendas')">1633–1727 · Lendas</button>
+            <button type="button" class="btn" id="epoch-btn-supressao" onclick="filterDiffusionEpoch('supressao')">1759–1789 · Pombal &amp; Supressão</button>
+            <button type="button" class="btn" id="epoch-btn-moderna" onclick="filterDiffusionEpoch('moderna')">1827–2025 · Brasil, Portugal &amp; Crítica</button>
+          </div>
+
+          <div style="display:flex;gap:var(--space-sm);" role="group" aria-label="Escala geográfica do mapa">
+            <button type="button" class="btn btn-active" id="scope-btn-atlantic" onclick="setMapScope('atlantic')">Eixo Europa–Brasil</button>
+            <button type="button" class="btn" id="scope-btn-europe" onclick="setMapScope('europe')">Zoom Europa</button>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div>
+            <div class="map-container-well">
+              <svg id="diffusion-map" viewBox="0 0 680 420" role="img" aria-label="Mapa vetorial da difusão histórica da Monita Secreta"></svg>
+            </div>
+            <div class="map-caption-bar">
+              <span>Geometria vetorial: Natural Earth (domínio público) · Sem bloqueio de zoom por rolagem</span>
+              <span id="map-status-note" style="color:var(--tertiary);">Carregando contornos geográficos…</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="timeline-list" id="diffusion-timeline" aria-label="Marcos cronológicos clicáveis">
+              <!-- Renderizado via JS -->
+            </div>
+          </div>
+        </div>
+
+        <div class="milestone-spotlight" id="milestone-spotlight">
+          <!-- Detalhe do marco selecionado -->
+        </div>
+      </div>
+
+      <!-- Quadro de Referência das Principais Edições e Obras Citadas -->
+      <div class="panel">
+        <span class="coord-label">Registro bibliográfico e documental</span>
+        <h3 style="font-family:var(--font-headline);font-size:var(--subhead-size);margin:var(--space-xs) 0 var(--space-md);">Edições emblemáticas e respostas históricas documentadas</h3>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Ano</th>
+                <th>Local / Selo</th>
+                <th>Título ou Documento</th>
+                <th>Papel Histórico</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="num">1614</td>
+                <td>Cracóvia («Notobirga, 1612»)</td>
+                <td><em>Monita privata Societatis Jesu</em></td>
+                <td>Primeira edição impressa conhecida em latim, após circulação manuscrita.</td>
+              </tr>
+              <tr>
+                <td class="num">1616–1618</td>
+                <td>Roma / Ingolstadt</td>
+                <td>Condenação no <em>Index</em> e refutação de Jakob Gretser, S.J.</td>
+                <td>Inquisição proíbe o opúsculo (dez. 1616); Geral Vitelleschi encomenda resposta apologética.</td>
+              </tr>
+              <tr>
+                <td class="num">1727</td>
+                <td>Colônia (compilação francesa)</td>
+                <td><em>Les mystères les plus secrets des Jésuites</em></td>
+                <td>Abre coletânea antijesuítica com a narrativa lendária da edição de Amsterdã (Schipper).</td>
+              </tr>
+              <tr>
+                <td class="num">1759</td>
+                <td>Lisboa (Miguel Rodrigues)</td>
+                <td><em>Erros ímpios e sediciosos…</em> (catecismo pombalino)</td>
+                <td>Pombal incorpora a lógica da <em>Monita Secreta</em> após a sentença dos Távoras para expulsar os jesuítas.</td>
+              </tr>
+              <tr>
+                <td class="num">1761–1767</td>
+                <td>Genebra / Lisboa (hipótese régia)</td>
+                <td><em>Les loups démasqués</em> (1761) e edição latina de 1767</td>
+                <td>Articula o panfleto ao atentado contra D. José I; edição de 1767 possivelmente custeada pelo erário português.</td>
+              </tr>
+              <tr>
+                <td class="num">1827</td>
+                <td>Rio de Janeiro (Plancher-Seignot)</td>
+                <td><em>Monitoria Secreta ou Instrucções Secretas…</em></td>
+                <td>Edição fluminense atribuída ao Pe. Cláudio Aquaviva, associada ao debate sobre a Santa Aliança.</td>
+              </tr>
+              <tr>
+                <td class="num">1834 &amp; 1881</td>
+                <td>Lisboa (Imprensa Nacional / Videira)</td>
+                <td>Traduções liberais e republicanas (Braancamp; Carrilo Videira)</td>
+                <td>Instrumento de mobilização anticlerical em Portugal da monarquia constitucional à propaganda republicana.</td>
+              </tr>
+              <tr>
+                <td class="num">2025</td>
+                <td>Leiden / Boston (Brill)</td>
+                <td><em>Monita privata (secreta) Societatis Iesu: The Critical Edition</em></td>
+                <td>Edição crítica de Maryks, Awianowicz e Grześkowiak reavaliando autoria e raízes venezianas.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- CAPÍTULO V: O MITO CONSPIRACIONISTA E A CRÍTICA -->
+    <section id="cap-mito" class="narrative-section">
+      <div class="section-head">
+        <p class="section-deck">Capítulo V · Teoria da Conspiração e Desconstrução</p>
+        <h2 class="section-title">Como uma falsificação moldou o <em>mito do complô jesuíta</em></h2>
+      </div>
+
+      <div class="prose-block">
+        <p>
+          Como observou Michel Leroy em análise retomada por José Eduardo Franco e Cristine Vogel, a <em>Monita Secreta</em> alcançou longevidade excepcional no imaginário conspiracionista europeu até ser suplantada, na segunda metade do século XIX, pelos <em>Protocolos dos Sábios de Sião</em>.
+        </p>
+        <p>
+          Três elementos sustentaram sua lenda: a alegação de que o texto era raríssimo; a crença de que os jesuítas tentavam comprar e destruir todas as cópias; e a convicção de que, mesmo reconhecida pela crítica erudita como falsificação, a obra «enunciaria a verdade» oculta sobre a Ordem. Como sintetizou Karl Popper na epígrafe citada por Franco e Vogel, o pensamento conspiracionista substitui explicações históricas complexas pela busca de um poder oculto onipotente.
+        </p>
+      </div>
+
+      <!-- Matriz de Transformação do Antijesuitismo -->
+      <div class="panel">
+        <span class="coord-label">Metamorfoses históricas do mito</span>
+        <h3 style="font-family:var(--font-headline);font-size:var(--subhead-size);margin:var(--space-xs) 0 var(--space-md);">Selecione um ciclo ideológico para analisar o uso da Monita Secreta</h3>
+
+        <div class="myth-tabs" role="tablist" aria-label="Ciclos ideológicos do antijesuitismo">
+          <button type="button" role="tab" aria-selected="true" class="btn btn-active" id="myth-tab-uterino" onclick="selectMythCycle('uterino')">1. Origens Intra-Eclesiásticas</button>
+          <button type="button" role="tab" aria-selected="false" class="btn" id="myth-tab-pombal" onclick="selectMythCycle('pombal')">2. Regalismo Pombalino</button>
+          <button type="button" role="tab" aria-selected="false" class="btn" id="myth-tab-liberal" onclick="selectMythCycle('liberal')">3. Liberalismo &amp; Anticlericalismo</button>
+          <button type="button" role="tab" aria-selected="false" class="btn" id="myth-tab-teoria" onclick="selectMythCycle('teoria')">4. Arquitetura do Mito</button>
+        </div>
+
+        <div class="myth-matrix-panel" id="myth-matrix-panel">
+          <!-- Preenchido via JS -->
+        </div>
+      </div>
+
+      <!-- Verificação Crítica Interativa (sem alert/confirm) -->
+      <div class="panel">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:var(--space-md);margin-bottom:var(--space-md);">
+          <div>
+            <span class="coord-label">Oficina de leitura crítica</span>
+            <h3 style="font-family:var(--font-headline);font-size:var(--subhead-size);margin:var(--space-xs) 0 0;">Distinga o documento histórico da lenda conspiracionista</h3>
+          </div>
+          <span class="badge badge-brass" id="quiz-score-badge">0 / 3 verificadas</span>
+        </div>
+
+        <div class="quiz-box" id="quiz-box">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+
+      <details class="archive-note">
+        <summary>Nota historiográfica: por que o caso do bispo de Würzburg-Bamberg em 1773 ilustra o poder da lenda?</summary>
+        <p>
+          No momento da supressão papal de 1773 (bula <em>Dominus ac Redemptor</em> de Clemente XIV), autoridades europeias revistaram colégios e bibliotecas jesuíticas em busca de «imensas riquezas» e da famosa <em>Monita Secreta</em>. O bispo Adam von Seinsheim indignou-se por não encontrar o opúsculo no inventário do colégio de Bamberg e mandou interrogar o antigo reitor, padre Busaeus, sob ameaças. Ao ouvir que exemplares noutros lugares eram livros forjados, o bispo concluiu que «os jesuítas negam sempre!» — evidenciando a lógica autorreforçadora da suspeita conspiracionista.
+        </p>
+      </details>
+    </section>
+
+    <!-- FONTES -->
+    <footer class="sources-footer">
+      <span class="coord-label">Fontes e referências documentais</span>
+      <ul class="sources-list">
+        <li><strong>Arquitetura e história da Igreja de Gesù:</strong> registros históricos oficiais da Chiesa del Gesù, Turismo Roma, Walks in Rome e Mirabilia Art Wonders.</li>
+        <li><strong>Edição crítica de 2025:</strong> Robert Aleksander Maryks, Bartosz Awianowicz e Radosław Grześkowiak, <em>Monita privata (secreta) Societatis Iesu: The Critical Edition of the Latin and Polish Texts with English Translation, Commentary, and Introduction</em> (Brill / Universidade Adam Mickiewicz, 2025).</li>
+        <li><strong>História editorial e análise do mito conspiracionista:</strong> José Eduardo Franco e Cristine Vogel, estudo sobre a história da <em>Monita Secreta</em> como best-seller antijesuítico, publicado na revista <em>PerCursos</em> (Florianópolis, v. 4, n. 1, julho de 2003), com remissões a Sabina Pavone, Michel Leroy, Bernhard Duhr, Alexandre Brou e Francisco Rodrigues.</li>
+        <li><strong>Edição histórica luso-brasileira:</strong> <em>Monitoria Secreta ou Instrucções Secretas dos Padres da Companhia de Jesus</em>, falsamente atribuída ao Pe. Cláudio Aquaviva (Rio de Janeiro, Typographia de Plancher-Seignot, 1827).</li>
+      </ul>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= DADOS DO CAPÍTULO I: ARQUITETURA DA IGREJA DE GESÙ ================= */
+      const ARCH_ZONES = {
+        fachada: {
+          year: `1575`,
+          author: `Giacomo della Porta`,
+          title: `A Primeira Fachada Plenamente Barroca`,
+          desc: `Concluída por Giacomo della Porta em 1575, a fachada da Chiesa del Gesù inaugura a transição do Maneirismo ao Barroco romano ao articular dois pavimentos de larguras distintas por meio de grandes volutas laterais.`,
+          facts: [
+            `Acima da entrada principal destaca-se o cristograma jesuíta IHS, ladeado por anjos esculpidos por Bartolomeo Ammannati.`,
+            `A composição inclui estátuas de Santo Inácio de Loyola e de São Francisco Xavier.`,
+            `Esse desenho tornou-se o modelo arquitetônico difundido pelas igrejas da Companhia de Jesus em todo o mundo.`
+          ]
+        },
+        nave: {
+          year: `1568–1584`,
+          author: `Vignola · Patr. Cardeal Alessandro Farnese`,
+          title: `Nave Única Ampla no Espírito do Concílio de Trento`,
+          desc: `Inspirada em Sant’Andrea de Mântua, a planta concebida por Jacopo Barozzi da Vignola suprime os corredores laterais tradicionais em favor de uma grande nave única ladeada por capelas comunicantes.`,
+          facts: [
+            `A solução espacial foi planejada para concentrar a atenção visual da assembleia no altar-mor e otimizar a acústica da pregação.`,
+            `Os projetos iniciais remontam a Nanni di Baccio Bigio (1551) e Michelangelo (1554), antes da obra iniciada em 1568 e consagrada em 25 de novembro de 1584.`
+          ]
+        },
+        abobada: {
+          year: `1674–1679`,
+          author: `Giovanni Battista Gaulli (Il Baciccio) & Antonio Raggi`,
+          title: `O «Triunfo do Nome de Jesus» e o Ilusionismo Barroco`,
+          desc: `No século XVII, a abóbada da nave recebeu a obra-prima do ilusionismo barroco pintada por Baciccio: um céu vertiginoso que parece abrir o teto da igreja em direção ao brilho do Nome de Jesus.`,
+          facts: [
+            `As figuras em estuque moldadas por Antonio Raggi projetam-se para fora da moldura arquitetônica, confundindo pintura, escultura e arquitetura real.`,
+            `O afresco traduz em escala monumental a teologia triunfante da Contrarreforma.`
+          ]
+        },
+        capela: {
+          year: `1695–1700`,
+          author: `Andrea Pozzo & Alessandro Algardi`,
+          title: `Capela de Santo Inácio no Transepto Esquerdo`,
+          desc: `Projetada por Andrea Pozzo no braço esquerdo do transepto, a capela celebra o fundador da Companhia de Jesus com mármores policromos, lapislázuli e engenharia cênica.`,
+          facts: [
+            `Sob o altar encontra-se a urna de bronze dourado de Alessandro Algardi, que guarda os restos mortais de Santo Inácio de Loyola.`,
+            `Abriga a célebre Macchina Barocca, acionada diariamente às 17h30.`
+          ]
+        }
+      };
+
+      /* ================= DADOS DO CAPÍTULO III: DOSSIÊ DA MONITA SECRETA ================= */
+      const DOSSIER_ITEMS = [
+        {
+          id: `esmola`,
+          chapter: `Cap. I · Sócio-caridade`,
+          quote: `«Dar-se-á esmola aos pobres a fim de que façam bom conceito da Companhia os que ainda a não conhecem e que sejam muito generosos para connosco.»`,
+          critica: `O libelista inverte o sentido das obras de misericórdia presentes nas Constituições oficiais da Ordem, reduzindo toda caridade a cálculo publicitário para granjear doações.`,
+          mito: `Para os leitores antijesuítas dos séculos XVII a XIX, a passagem provava que a filantropia jesuítica era mera fachada destinada a dissimular ganância institucional.`
+        },
+        {
+          id: `principes`,
+          chapter: `Cap. II · Poder temporal`,
+          quote: `«Devemos fazer os maiores esforços para captar o ânimo e a simpatia dos príncipes e das pessoas mais importantes, a fim de que ninguém se levante contra nós; mas, antes pelo contrário, todos de nós dependam.»`,
+          critica: `Trecho nuclear na construção do mito do complô: transforma a atuação pastoral junto às cortes europeias em plano deliberado de submissão das cúpulas políticas.`,
+          mito: `Lida como prova de um «cérebro-motor» oculto que manipulava reis, prelados e governos, justificando a expulsão da Ordem em estados absolutistas e liberais.`
+        },
+        {
+          id: `consciencias`,
+          chapter: `Cap. II (Ed. Rio 1827) · Confissão`,
+          quote: `«Para os nossos dirigirem bem as consciências dos Grandes, seguirão as sentenças dos autores que mais toleram… ensinando com cautela e prudência amplíssimas faculdades que a Companhia tem para absolver.»`,
+          critica: `Ecoa as polêmicas teológicas sobre o probabilismo moral e a casuística — temas também debatidos por opositores rigoristas como os jansenistas (embora Pascal não cite a Monita Secreta nas Provinciais).`,
+          mito: `Alimentava a acusação de laxismo moral e venalidade espiritual, sugerindo que os confessores jesuítas negociavam indulgências políticas em troca de proteção.`
+        },
+        {
+          id: `viuvas`,
+          chapter: `Cap. V–XIII · Bens e obediência`,
+          quote: `«Também serão lançados fora os que fizerem escrupulo de adquirir bens para a Companhia… mas lance-se-lhe em rosto com a Regra, que obriga a uma cega obediência.»`,
+          critica: `Explora a fórmula inaciana da obediência («perinde ac cadaver») fora do seu sentido ascético original e projeta queixas típicas de religiosos expulsos da Ordem.`,
+          mito: `Reforçava o estereótipo da Ordem como sociedade iniciática desprovida de escrúpulos, voltada à captação de heranças de viúvas opulentas e à supressão de dissidências internas.`
+        },
+        {
+          id: `guerras`,
+          chapter: `Cap. XVII/XVIII (Acréscimo tardio)`,
+          quote: `«Deve-se mudar de política conforme os tempos e incitar todos os príncipes amigos dos nossos a fazerem mutuamente guerra sem tréguas, a fim de que em toda a parte se implore o auxílio da Companhia… tentará ser ao menos temida por aqueles que a não amam.»`,
+          critica: `Este último capítulo foi acrescentado apenas no final do século XVII, quando o texto passou por reestruturação editorial com novos títulos, subtítulos e prefácio para ampliar seu impacto dramático.`,
+          mito: `Coroava a imagem da Ordem como força supranacional demoníaca, responsável por semear discórdias entre Estados para arbitrar a paz e impor domínio universal.`
+        }
+      ];
+
+      const AUTHORSHIP_DATA = {
+        aquaviva: {
+          badge: `Atribuição Apócrifa · Séc. XVIII–XX`,
+          title: `O 4.º Superior Geral Cláudio Aquaviva como suposto autor`,
+          body: `Diversos tratados polêmicos — como a obra protestante anônima de 1786 («Exposition provisoire du jésuitisme…») e edições luso-brasileiras como a do Rio de Janeiro (1827, Plancher-Seignot) e a de Ericeira (1990) — atribuíram a autoria da Monita Secreta ao célebre 4.º Superior Geral da Companhia de Jesus, Cláudio Aquaviva. Para a historiografia crítica, essa atribuição fazia parte do próprio dispositivo retórico da falsificação para conferir autoridade suprema ao suposto código secreto.`
+        },
+        zahorowski: {
+          badge: `Tese Tradicional · 1614`,
+          title: `O ex-jesuíta polonês Hieronim Zahorowski`,
+          body: `Tradicionalmente, historiadores e apologistas jesuítas (como Huylenbroucq, Duhr, Brou e Rodrigues) apontaram Hieronim Zahorowski, ex-professor de gramática expulso do colégio de Lemberg pelo reitor Wielewicki, como autor vingativo da falsificação. Os indícios citados incluíam frases semelhantes ditadas a alunos e a descrição elogiosa, dentro da Monita Secreta, dos ex-jesuítas desligados da Ordem como vítimas injustiçadas. A tradição apologética acrescentava que Zahorowski teria se arrependido ao fim da vida.`
+        },
+        brill2025: {
+          badge: `Pesquisa Crítica · Brill 2025`,
+          title: `Nova edição crítica aponta raízes em círculos venezianos`,
+          body: `Publicada pela Brill em 2025 e editada por Robert Aleksander Maryks, Bartosz Awianowicz e Radosław Grześkowiak, a nova edição crítica dos textos em latim e polonês reexamina a origem e o peso geopolítico do panfleto de 1614. O estudo questiona a atribuição tradicional exclusiva a Hieronim Zahorowski e aponta para uma campanha antijesuítica mais ampla ligada a círculos venezianos nas disputas político-religiosas do início da Idade Moderna.`
+        }
+      };
+
+      /* ================= DADOS DO CAPÍTULO IV: DIFUSÃO HISTÓRICA E GEOGRÁFICA ================= */
+      const DIFFUSION_MILESTONES = [
+        {
+          id: `cracovia-1614`,
+          year: 1614,
+          epoch: `origem`,
+          city: `Cracóvia`,
+          country: `Polônia`,
+          coords: [19.94, 50.06],
+          fromCoords: [12.31, 45.44], // vínculo com círculos venezianos / Pádua segundo alegação & pesquisa 2025
+          title: `Primeira circulação impressa em latim`,
+          summary: `Opúsculo «Monita privata Societatis Jesu» circula em Cracóvia em agosto de 1614 com lugar («Notobirga») e data («1612») falsos.`,
+          detail: `Antes da impressão, o texto já circulava em forma manuscrita. Na folha de rosto alegava ter sido escrito em espanhol, achado em Pádua, traduzido para o latim e remetido a Viena e Cracóvia. A edição crítica de 2025 relaciona sua gênese a círculos venezianos.`
+        },
+        {
+          id: `roma-1616`,
+          year: 1616,
+          epoch: `origem`,
+          city: `Roma & Ingolstadt`,
+          country: `Itália / Alemanha`,
+          coords: [12.49, 41.90],
+          fromCoords: [19.94, 50.06],
+          title: `Condenação no Index e resposta de Gretser`,
+          summary: `Após denúncia do Pe. Argenti ao rei Sigismundo III (1615), a Inquisição romana proíbe o livro em dez. 1616; Gretser publica refutação em 1618.`,
+          detail: `O Geral Múcio Vitelleschi encarregou o filólogo e historiador jesuíta Jakob Gretser, em Ingolstadt, de redigir os «Trois livres apologétiques» (1618). Paralelamente, os gerais Vitelleschi e Carafa reforçaram a disciplina interna contra intromissões políticas e econômicas.`
+        },
+        {
+          id: `paris-1618`,
+          year: 1618,
+          epoch: `lendas`,
+          city: `Paris & Colônia`,
+          country: `França / Alemanha`,
+          coords: [2.35, 48.85],
+          fromCoords: [12.49, 41.90],
+          title: `Tradução francesa e coletâneas antijesuíticas`,
+          summary: `Desde 1618 surgem traduções vernáculas (francês, alemão, espanhol, inglês e italiano); em 1727 abre os «Mystères les plus secrets des Jésuites».`,
+          detail: `No fim do século XVII o texto foi reestruturado com um 17.º capítulo, títulos e prefácio. Embora polemistas como Blaise Pascal tenham permanecido céticos e não a citassem, compiladores franceses de 1727 a usaram para explicar o poder jesuítico junto a Luís XIV e contra o jansenismo.`
+        },
+        {
+          id: `amsterda-1720`,
+          year: 1720,
+          epoch: `lendas`,
+          city: `Amsterdã & Paderborn`,
+          country: `Países Baixos / Alemanha`,
+          coords: [4.90, 52.37],
+          fromCoords: [2.35, 48.85],
+          title: `A lenda do livreiro Schipper e do colégio de Paderborn`,
+          summary: `Narrativas de edição difundem a história de que os jesuítas teriam tentado comprar toda a edição de John Schipper para ocultá-la.`,
+          detail: `Essa lenda editorial (registrada por Walthoe e retomada na compilação de 1727) consolidou dois pilares do mito: a suposta raridade do livro e o empenho dos padres em fazê-lo desaparecer.`
+        },
+        {
+          id: `lisboa-1759`,
+          year: 1759,
+          epoch: `supressao`,
+          city: `Lisboa`,
+          country: `Portugal`,
+          coords: [-9.14, 38.72],
+          fromCoords: [2.35, 48.85],
+          title: `Pombal e a expulsão dos jesuítas de Portugal`,
+          summary: `Circulando em apógrafos manuscritos, a Monita Secreta inspira os «Erros ímpios e sediciosos» (1759) após a Sentença dos Távoras.`,
+          detail: `Em 1759 o Marquês de Pombal expulsa a Companhia do reino e colônias, e em 1761 faz executar o Pe. Gabriel Malagrida. Em 1767 surge uma luxuosa edição latina possivelmente subsidiada pelo erário régio português — candidata a primeira edição portuguesa impressa.`
+        },
+        {
+          id: `genebra-1761`,
+          year: 1761,
+          epoch: `supressao`,
+          city: `Genebra & Bamberg`,
+          country: `Suíça / Alemanha`,
+          coords: [6.14, 46.20],
+          fromCoords: [-9.14, 38.72],
+          title: `«Les loups démasqués» e a busca de 1773`,
+          summary: `Edição de 1761 vincula o panfleto ao atentado contra D. José I; na supressão papal de 1773, autoridades vasculham colégios atrás do manuscrito.`,
+          detail: `Traduzida para o alemão em 1762 e 1773, a edição provocou alvoroço em Roma e Hamburgo (mesmo diante do ceticismo do erudito protestante Anton Ernst Klausing). Em novembro de 1773, após a bula «Dominus ac Redemptor», o bispo de Würzburg-Bamberg interrogou o reitor Busaeus exigindo o exemplar secreto.`
+        },
+        {
+          id: `rio-1827`,
+          year: 1827,
+          epoch: `moderna`,
+          city: `Rio de Janeiro`,
+          country: `Brasil`,
+          coords: [-43.17, -22.90],
+          fromCoords: [-9.14, 38.72],
+          title: `Edição brasileira na Typographia de Plancher-Seignot`,
+          summary: `Publicada no Rio de Janeiro em 1827 sob o título «Monitoria Secreta ou Instrucções Secretas…», atribuída ao Pe. Cláudio Aquaviva.`,
+          detail: `O editor apresenta o texto como proveniente da livraria de um sábio português e relaciona sua publicação aos debates da Câmara dos Deputados da França sobre a readmissão dos jesuítas e ao tratado secreto da Santa Aliança.`
+        },
+        {
+          id: `lisboa-1834`,
+          year: 1834,
+          epoch: `moderna`,
+          city: `Lisboa & Bruxelas`,
+          country: `Portugal / Bélgica`,
+          coords: [-9.14, 38.72],
+          fromCoords: [-43.17, -22.90],
+          title: `Imprensa liberal, Lino d’Assumpção e lenda de Brothier`,
+          summary: `Edições portuguesas de 1834 (Braancamp), 1881 (Carrilo Videira) e debates de 1901–1912 contra a historiografia apologética de Francisco Rodrigues.`,
+          detail: `No século XIX a obra é reeditada em massa em Paris (1861, Dentu), Stuttgart (1901) e Lisboa. Em 1990 surge ainda uma reedição portuguesa em Ericeira sem enquadramento crítico, antes dos estudos de Franco e Vogel (2003) e da edição crítica de 2025.`
+        },
+        {
+          id: `leiden-2025`,
+          year: 2025,
+          epoch: `moderna`,
+          city: `Poznań / Leiden`,
+          country: `Polônia / Países Baixos`,
+          coords: [16.92, 52.40],
+          fromCoords: [19.94, 50.06],
+          title: `Edição Crítica Brill (Maryks, Awianowicz e Grześkowiak)`,
+          summary: `Edição crítica bilíngue (latim e polonês) com tradução inglesa e aparato filológico reexamina a gênese de 1614.`,
+          detail: `Reavalia a atribuição exclusiva a Zahorowski e situa a Monita Secreta no contexto das campanhas antijesuíticas venezianas e polonesas do início do século XVII.`
+        }
+      ];
+
+      /* ================= DADOS DO CAPÍTULO V: MATRIZ DO MITO & QUIZ ================= */
+      const MYTH_CYCLES = {
+        uterino: {
+          tag: `Séculos XVI–XVII · Gênese Interna`,
+          title: `Um fenômeno «uterino» nascido no seio da própria Igreja`,
+          actors: `Clero concorrente, antigas ordens religiosas, polêmicas doutrinais (anti-iniguismo) e jansenistas.`,
+          mechanism: `A Companhia de Jesus surgiu em 1540 com estrutura ágil, sem hábito monástico tradicional e com enorme dinamismo no ensino e na confissão, gerando atritos com ordens já estabelecidas.`,
+          function: `A Monita Secreta ofereceu uma explicação alternativa para esse êxito rápido: não o zelo apostólico nem a proteção divina, mas um código clandestino que subvertia a moral cristã.`
+        },
+        pombal: {
+          tag: `1750–1773 · Regalismo Absolutista`,
+          title: `Pombal e a consolidação do mito do complô em Portugal e na Europa`,
+          actors: `Marquês de Pombal, cortes francesa, espanhola e portuguesa, e o pontificado de Clemente XIV (bula de supressão em 1773).`,
+          mechanism: `Com base na Monita Secreta circulante em manuscritos, a literatura pombalina (como «Erros ímpios e sediciosos», 1759) difundiu a ideia de que as Constituições públicas da Ordem eram disfarce para instruções secretas iniciáticas.`,
+          function: `Servir simultaneamente de explicação para a decadência nacional e para o atentado de 1758 contra D. José I, legitimando a expulsão (1759), a execução de Malagrida (1761) e a supressão global (1773).`
+        },
+        liberal: {
+          tag: `Séculos XIX–XX · Liberalismo e Laicismo`,
+          title: `Da expulsão miguelista à propaganda republicana e anticlerical`,
+          actors: `Publicistas liberais, republicanos, maçons, positivistas e anticlericais em Portugal, França e Brasil (ex.: Braancamp 1834, Carrilo Videira 1881, Lino d’Assumpção 1901).`,
+          mechanism: `Mesmo quando críticos reconheciam que a Monita Secreta era um texto forjado, sustentavam que ela espelhava fielmente o «espírito oculto» dos «Padres Negros» e justificava sua vigilância contínua.`,
+          function: `Mobilizar a opinião pública e a imprensa em favor da laicização e contra a restauração ou readmissão de congregações religiosas após 1814.`
+        },
+        teoria: {
+          tag: `Análise Teórica · Franco, Vogel, Leroy e Popper`,
+          title: `Os dois fins intrínsecos do mito: explicação e higienização`,
+          actors: `Estudos críticos contemporâneos de José Eduardo Franco, Cristine Vogel, Michel Leroy, Sabina Pavone e Geoffrey Cubitt.`,
+          mechanism: `Como descrevem Malinowski e Leroy, o mito político não se valida pela correspondência factual com a realidade, mas por sua eficácia instrumental para demonizar um «Outro» e oferecer uma chave única para os males históricos.`,
+          function: `A comparação com os «Protocolos dos Sábios de Sião» revela o parentesco estrutural de dois grandes manuais forjados de teoria conspiratória moderna.`
+        }
+      };
+
+      const QUIZ_ITEMS = [
+        {
+          id: `q1`,
+          prompt: `1. Sobre a origem da Monita Secreta (1614), o que apontam a crítica histórica tradicional e a nova edição crítica da Brill de 2025?`,
+          options: [
+            { id: `a`, label: `Foi escrita por Cláudio Aquaviva em Roma para uso secreto dos superiores.`, correct: false },
+            { id: `b`, label: `É uma falsificação polêmica surgida em Cracóvia (1614), ligada a Zahorowski e, segundo a edição de 2025, a círculos venezianos.`, correct: true },
+            { id: `c`, label: `Foi redigida pelo Marquês de Pombal em Lisboa em 1759.`, correct: false }
+          ],
+          feedbackOk: `Correto. O texto surgiu em Cracóvia em agosto de 1614 com falso selo «Notobirga, 1612». A atribuição tradicional apontava o ex-jesuíta Hieronim Zahorowski, mas a edição crítica de 2025 (Maryks, Awianowicz e Grześkowiak) relaciona o panfleto a uma campanha mais ampla ligada a círculos venezianos.`,
+          feedbackErr: `Atenção aos dados históricos: a atribuição a Aquaviva fazia parte da própria farsa editorial (inclusive na edição do Rio de Janeiro de 1827), e Pombal apenas reutilizou em 1759 um texto que já circulava desde 1614.`
+        },
+        {
+          id: `q2`,
+          prompt: `2. Qual inovação arquitetônica da Chiesa del Gesù de Roma, executada por Vignola, responde diretamente às exigências pastorais do Concílio de Trento?`,
+          options: [
+            { id: `a`, label: `A adoção de nave única ampla sem corredores laterais, otimizando acústica e visibilidade do altar-mor.`, correct: true },
+            { id: `b`, label: `A instalação de cinco naves góticas paralelas para isolar o coro do público.`, correct: false },
+            { id: `c`, label: `O ocultamento permanente do altar atrás de uma cortina mecânica fechada o dia inteiro.`, correct: false }
+          ],
+          feedbackOk: `Exato. Inspirada em Sant’Andrea de Mântua, a nave única de Vignola concentra os fiéis diante do púlpito e do altar-mor. Já a Macchina Barocca fica no transepto esquerdo (Capela de Santo Inácio) e abre-se diariamente às 17h30.`,
+          feedbackErr: `Não exatamente. O projeto de Vignola (1568) suprimiu corredores laterais justamente para criar uma nave única ampla voltada à pregação e à visão direta do altar-mor.`
+        },
+        {
+          id: `q3`,
+          prompt: `3. Qual postura marcou os Parlamentos da França (década de 1760) e eruditos como Blaise Pascal diante da Monita Secreta?`,
+          options: [
+            { id: `a`, label: `Adotaram a Monita Secreta como principal prova jurídica oficial nos decretos parlamentares.`, correct: false },
+            { id: `b`, label: `Mantiveram ceticismo quanto à autenticidade documental da Monita Secreta, preferindo citar autores jesuítas — ainda que alimentando a crença num «mistério» das Constituições.`, correct: true },
+            { id: `c`, label: `Desconheciam completamente qualquer boato sobre segredos da Companhia de Jesus.`, correct: false }
+          ],
+          feedbackOk: `Correto. Como demonstram Franco e Vogel, Pascal não alude à Monita Secreta nas «Provinciais», e os Parlamentos franceses recusaram usá-la como prova jurídica positiva por ser controversa demais — embora o imaginário de um «segredo jesuítico» tenha permanecido intacto.`,
+          feedbackErr: `Na verdade, justamente por seu caráter altamente controverso e suspeito de falsificação, os Parlamentos franceses evitaram citar a Monita Secreta em seus relatórios oficiais, preferindo examinar as próprias Constituições oficiais da Ordem.`
+        }
+      ];
+
+      /* ================= ESTADO GLOBAL ================= */
+      let currentDossierLens = `critica`;
+      let currentEpoch = `all`;
+      let currentMapScope = `atlantic`;
+      let selectedMilestoneId = `cracovia-1614`;
+      let audioCtx = null;
+      let activeOscillators = [];
+      let audioPlaying = false;
+      let macTimer = null;
+      let currentMacPercent = 0;
+      const quizAnswered = {};
+
+      /* ================= CAPÍTULO I: FUNÇÕES DA IGREJA DE GESÙ ================= */
+      window.selectArchZone = function selectArchZone(zoneKey) {
+        const info = ARCH_ZONES[zoneKey];
+        if (!info) return;
+
+        Object.keys(ARCH_ZONES).forEach(function (k) {
+          const btn = document.getElementById(`arch-btn-` + k);
+          if (btn) {
+            btn.classList.toggle(`btn-active`, k === zoneKey);
+          }
+          const svgEl = document.getElementById(`svg-zone-` + k);
+          if (svgEl) {
+            svgEl.classList.toggle(`is-selected`, k === zoneKey);
+          }
+        });
+
+        const yEl = document.getElementById(`arch-detail-year`);
+        const aEl = document.getElementById(`arch-detail-author`);
+        const tEl = document.getElementById(`arch-detail-title`);
+        const dEl = document.getElementById(`arch-detail-desc`);
+        const fEl = document.getElementById(`arch-detail-facts`);
+
+        if (yEl) yEl.textContent = info.year;
+        if (aEl) aEl.textContent = info.author;
+        if (tEl) tEl.textContent = info.title;
+        if (dEl) dEl.textContent = info.desc;
+        if (fEl) {
+          fEl.innerHTML = info.facts.map(function (item) {
+            return `<li>` + item + `</li>`;
+          }).join(``);
+        }
+      };
+
+      /* ================= CAPÍTULO II: MACCHINA BAROCCA ================= */
+      window.setMacchinaStage = function setMacchinaStage(val) {
+        const pct = Math.max(0, Math.min(100, Number(val) || 0));
+        currentMacPercent = pct;
+
+        const slider = document.getElementById(`macchina-slider`);
+        if (slider && Number(slider.value) !== pct) {
+          slider.value = String(pct);
+        }
+
+        const readout = document.getElementById(`macchina-percent`);
+        if (readout) {
+          const label = pct < 15 ? `Tela fechada` : (pct < 85 ? `Em descida mecânica` : `Estátua revelada`);
+          readout.textContent = Math.round(pct) + `% · ` + label;
+        }
+
+        const painting = document.getElementById(`sliding-painting`);
+        if (painting) {
+          const dy = (pct / 100) * 195;
+          painting.setAttribute(`transform`, `translate(0, ` + dy.toFixed(1) + `)`);
+        }
+
+        const statue = document.getElementById(`statue-ignatius`);
+        if (statue) {
+          const op = 0.25 + (pct / 100) * 0.75;
+          statue.setAttribute(`opacity`, op.toFixed(2));
+        }
+
+        const halo = document.getElementById(`macchina-halo`);
+        if (halo) {
+          const hOp = 0.08 + (pct / 100) * 0.72;
+          halo.setAttribute(`opacity`, hOp.toFixed(2));
+        }
+
+        const narration = document.getElementById(`macchina-narration`);
+        if (narration) {
+          if (pct < 20) {
+            narration.textContent = `Antes das 17h30, a pintura do altar de Andrea Pozzo permanece erguida diante do nicho central, ocultando a estátua de Santo Inácio acima da urna de bronze dourado de Alessandro Algardi.`;
+          } else if (pct < 85) {
+            narration.textContent = `O contrapeso e as roldanas da Macchina Barocca recolhem a pintura para o compartimento inferior enquanto a iluminação lateral valoriza a silhueta dourada do fundador.`;
+          } else {
+            narration.textContent = `Revelação plena das 17h30: com a pintura recolhida e a música sacra ressoando na nave de Andrea Pozzo, a estátua de Santo Inácio domina o altar acima da urna de Algardi.`;
+          }
+        }
+
+        const b0 = document.getElementById(`macchina-btn-0`);
+        const b50 = document.getElementById(`macchina-btn-50`);
+        const b100 = document.getElementById(`macchina-btn-100`);
+        if (b0) b0.classList.toggle(`btn-active`, pct < 20);
+        if (b50) b50.classList.toggle(`btn-active`, pct >= 20 && pct < 85);
+        if (b100) b100.classList.toggle(`btn-active`, pct >= 85);
+      };
+
+      window.animateMacchinaTo = function animateMacchinaTo(target) {
+        if (macTimer) {
+          cancelAnimationFrame(macTimer);
+          macTimer = null;
+        }
+        const start = currentMacPercent;
+        const diff = target - start;
+        const duration = 520;
+        const t0 = performance.now();
+
+        function step(now) {
+          const elapsed = now - t0;
+          const progress = Math.min(1, elapsed / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          window.setMacchinaStage(start + diff * eased);
+          if (progress < 1) {
+            macTimer = requestAnimationFrame(step);
+          } else {
+            macTimer = null;
+          }
+        }
+        macTimer = requestAnimationFrame(step);
+      };
+
+      window.toggleSacredSound = function toggleSacredSound() {
+        const statusEl = document.getElementById(`audio-status`);
+        const btn = document.getElementById(`audio-toggle-btn`);
+
+        if (audioPlaying) {
+          stopSacredSound();
+          if (statusEl) statusEl.textContent = `Som sacro interrompido.`;
+          if (btn) btn.classList.remove(`btn-active`);
+          return;
+        }
+
+        try {
+          const AudioCtor = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtor) {
+            if (statusEl) statusEl.textContent = `Áudio Web não suportado neste navegador.`;
+            return;
+          }
+          if (!audioCtx) audioCtx = new AudioCtor();
+          if (audioCtx.state === `suspended`) audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          const master = audioCtx.createGain();
+          master.gain.setValueAtTime(0.001, now);
+          master.gain.exponentialRampToValueAtTime(0.11, now + 0.6);
+          master.gain.exponentialRampToValueAtTime(0.001, now + 5.5);
+          master.connect(audioCtx.destination);
+
+          /* Acorde litúrgico em Ré menor / Dórico (D3, A3, D4, F4) */
+          const freqs = [146.83, 220.00, 293.66, 349.23];
+          activeOscillators = freqs.map(function (f) {
+            const osc = audioCtx.createOscillator();
+            osc.type = `triangle`;
+            osc.frequency.setValueAtTime(f, now);
+            osc.connect(master);
+            osc.start(now);
+            osc.stop(now + 5.6);
+            return osc;
+          });
+
+          audioPlaying = true;
+          if (btn) btn.classList.add(`btn-active`);
+          if (statusEl) statusEl.textContent = `Acorde sacro em execução (5,5 s) — sincronizando revelação das 17h30…`;
+          window.animateMacchinaTo(100);
+
+          setTimeout(function () {
+            audioPlaying = false;
+            if (btn) btn.classList.remove(`btn-active`);
+            if (statusEl) statusEl.textContent = `Ciclo sonoro concluído.`;
+          }, 5600);
+        } catch (err) {
+          if (statusEl) statusEl.textContent = `Não foi possível iniciar o áudio neste ambiente.`;
+        }
+      };
+
+      function stopSacredSound() {
+        activeOscillators.forEach(function (osc) {
+          try { osc.stop(); } catch (e) {}
+        });
+        activeOscillators = [];
+        audioPlaying = false;
+      }
+
+      /* ================= CAPÍTULO III: DOSSIÊ & AUTORIA ================= */
+      window.setDossierLens = function setDossierLens(lens) {
+        currentDossierLens = lens;
+        const bCrit = document.getElementById(`lens-btn-critica`);
+        const bMito = document.getElementById(`lens-btn-mito`);
+        if (bCrit) bCrit.classList.toggle(`btn-active`, lens === `critica`);
+        if (bMito) bMito.classList.toggle(`btn-active`, lens === `mito`);
+        renderDossierCards();
+      };
+
+      function renderDossierCards() {
+        const container = document.getElementById(`dossier-grid`);
+        if (!container) return;
+
+        container.innerHTML = DOSSIER_ITEMS.map(function (item) {
+          const isCrit = currentDossierLens === `critica`;
+          const badgeClass = isCrit ? `badge` : `badge badge-brass`;
+          const badgeLabel = isCrit ? `Análise historiográfica` : `Leitura conspiracionista`;
+          const analysisText = isCrit ? item.critica : item.mito;
+
+          return `
+            <article class="dossier-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-xs);flex-wrap:wrap;">
+                <span class="coord-label">${item.chapter}</span>
+                <span class="${badgeClass}">${badgeLabel}</span>
+              </div>
+              <blockquote class="dossier-quote">${item.quote}</blockquote>
+              <p class="dossier-analysis">${analysisText}</p>
+            </article>
+          `;
+        }).join(``);
+      }
+
+      window.selectAuthorship = function selectAuthorship(key) {
+        const data = AUTHORSHIP_DATA[key];
+        if (!data) return;
+
+        [`aquaviva`, `zahorowski`, `brill2025`].forEach(function (k) {
+          const btn = document.getElementById(`auth-tab-` + k);
+          if (btn) {
+            btn.classList.toggle(`btn-active`, k === key);
+            btn.setAttribute(`aria-selected`, k === key ? `true` : `false`);
+          }
+        });
+
+        const panel = document.getElementById(`authorship-panel`);
+        if (!panel) return;
+        panel.innerHTML = `
+          <div><span class="badge badge-brass">${data.badge}</span></div>
+          <h4 style="font-family:var(--font-headline);font-size:var(--subhead-size);margin:var(--space-xs) 0 0;color:var(--on-surface);">${data.title}</h4>
+          <p style="margin:0;color:var(--on-surface-variant);max-width:68ch;">${data.body}</p>
+        `;
+      };
+
+      /* ================= CAPÍTULO IV: MAPA VETORIAL D3 + LINHA DO TEMPO ================= */
+      let worldGeoFeatures = null;
+
+      window.filterDiffusionEpoch = function filterDiffusionEpoch(epoch) {
+        currentEpoch = epoch;
+        [`all`, `origem`, `lendas`, `supressao`, `moderna`].forEach(function (e) {
+          const btn = document.getElementById(`epoch-btn-` + e);
+          if (btn) btn.classList.toggle(`btn-active`, e === epoch);
+        });
+
+        const filtered = getFilteredMilestones();
+        if (filtered.length > 0 && !filtered.some(function (m) { return m.id === selectedMilestoneId; })) {
+          selectedMilestoneId = filtered[0].id;
+        }
+        renderTimelineList();
+        renderSpotlight();
+        renderDiffusionMap();
+      };
+
+      window.setMapScope = function setMapScope(scope) {
+        currentMapScope = scope;
+        const bAtl = document.getElementById(`scope-btn-atlantic`);
+        const bEur = document.getElementById(`scope-btn-europe`);
+        if (bAtl) bAtl.classList.toggle(`btn-active`, scope === `atlantic`);
+        if (bEur) bEur.classList.toggle(`btn-active`, scope === `europe`);
+        renderDiffusionMap();
+      };
+
+      window.selectMilestone = function selectMilestone(id) {
+        selectedMilestoneId = id;
+        renderTimelineList();
+        renderSpotlight();
+        renderDiffusionMap();
+      };
+
+      function getFilteredMilestones() {
+        if (currentEpoch === `all`) return DIFFUSION_MILESTONES;
+        return DIFFUSION_MILESTONES.filter(function (m) {
+          return m.epoch === currentEpoch;
+        });
+      }
+
+      function renderTimelineList() {
+        const listEl = document.getElementById(`diffusion-timeline`);
+        if (!listEl) return;
+
+        const items = getFilteredMilestones();
+        listEl.innerHTML = items.map(function (m) {
+          const selectedCls = m.id === selectedMilestoneId ? ` is-selected` : ``;
+          return `
+            <button type="button" class="timeline-item-btn${selectedCls}" onclick="selectMilestone('${m.id}')">
+              <div class="timeline-item-head">
+                <span class="timeline-year">${m.year}</span>
+                <span class="timeline-place">${m.city} · ${m.country}</span>
+              </div>
+              <div class="timeline-title">${m.title}</div>
+              <div class="timeline-summary">${m.summary}</div>
+            </button>
+          `;
+        }).join(``);
+      }
+
+      function renderSpotlight() {
+        const spot = document.getElementById(`milestone-spotlight`);
+        if (!spot) return;
+        const m = DIFFUSION_MILESTONES.find(function (item) {
+          return item.id === selectedMilestoneId;
+        }) || DIFFUSION_MILESTONES[0];
+
+        spot.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;gap:var(--space-sm);align-items:center;">
+            <span class="badge badge-brass">${m.year}</span>
+            <span class="badge">${m.city} (${m.country})</span>
+          </div>
+          <h4 style="font-family:var(--font-headline);font-size:var(--subhead-size);margin:0;color:var(--on-surface);">${m.title}</h4>
+          <p style="margin:0;color:var(--on-surface-variant);max-width:72ch;">${m.detail}</p>
+        `;
+      }
+
+      function loadMapGeometry() {
+        const statusEl = document.getElementById(`map-status-note`);
+        if (typeof d3 === `undefined` || typeof topojson === `undefined`) {
+          if (statusEl) statusEl.textContent = `Esquema vetorial ativo (bibliotecas de mapa indisponíveis).`;
+          renderDiffusionMap();
+          return;
+        }
+
+        fetch(`https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json`)
+          .then(function (resp) {
+            if (!resp.ok) throw new Error(`Falha ao carregar TopoJSON`);
+            return resp.json();
+          })
+          .then(function (topo) {
+            worldGeoFeatures = topojson.feature(topo, topo.objects.countries);
+            if (statusEl) statusEl.textContent = `Contornos Natural Earth 50m carregados (241 territórios).`;
+            renderDiffusionMap();
+          })
+          .catch(function () {
+            if (statusEl) statusEl.textContent = `Modo esquemático de coordenadas (sem rede para TopoJSON).`;
+            renderDiffusionMap();
+          });
+      }
+
+      function renderDiffusionMap() {
+        const svgEl = document.getElementById(`diffusion-map`);
+        if (!svgEl) return;
+
+        if (typeof d3 === `undefined`) {
+          svgEl.innerHTML = `<text x="340" y="210" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="12">Selecione um marco histórico ao lado para ler o dossiê completo.</text>`;
+          return;
+        }
+
+        const width = 680;
+        const height = 420;
+        const svg = d3.select(svgEl);
+        svg.selectAll(`*`).remove();
+
+        const projection = currentMapScope === `europe`
+          ? d3.geoMercator().center([8, 49]).scale(540).translate([width / 2, height / 2])
+          : d3.geoNaturalEarth1().center([-14, 24]).scale(285).translate([width / 2, height / 2]);
+
+        const path = d3.geoPath(projection);
+
+        /* Grade geográfica (graticule) */
+        const graticule = d3.geoGraticule10();
+        svg.append(`path`)
+          .datum(graticule)
+          .attr(`d`, path)
+          .attr(`fill`, `none`)
+          .attr(`stroke`, `var(--outline-subtle)`)
+          .attr(`stroke-width`, 0.7);
+
+        /* Países Natural Earth 50m */
+        if (worldGeoFeatures) {
+          svg.append(`g`)
+            .selectAll(`path`)
+            .data(worldGeoFeatures.features)
+            .join(`path`)
+            .attr(`d`, path)
+            .attr(`fill`, `var(--surface-container-high)`)
+            .attr(`stroke`, `var(--outline)`)
+            .attr(`stroke-width`, 0.55);
+        }
+
+        const filtered = getFilteredMilestones();
+
+        /* Arcos de circulação entre pontos */
+        filtered.forEach(function (m) {
+          if (!m.fromCoords) return;
+          const p1 = projection(m.fromCoords);
+          const p2 = projection(m.coords);
+          if (!p1 || !p2) return;
+
+          const mx = (p1[0] + p2[0]) / 2;
+          const my = (p1[1] + p2[1]) / 2 - Math.min(60, Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) * 0.25);
+          const isSel = m.id === selectedMilestoneId;
+
+          svg.append(`path`)
+            .attr(`d`, `M ${p1[0]} ${p1[1]} Q ${mx} ${my} ${p2[0]} ${p2[1]}`)
+            .attr(`fill`, `none`)
+            .attr(`stroke`, isSel ? `var(--primary)` : `var(--tertiary)`)
+            .attr(`stroke-width`, isSel ? 2.2 : 1.1)
+            .attr(`stroke-dasharray`, isSel ? `none` : `4 3`)
+            .attr(`opacity`, isSel ? 0.95 : 0.45);
+        });
+
+        /* Nós das cidades */
+        filtered.forEach(function (m) {
+          const pt = projection(m.coords);
+          if (!pt || pt[0] < -20 || pt[0] > width + 20 || pt[1] < -20 || pt[1] > height + 20) return;
+
+          const isSel = m.id === selectedMilestoneId;
+          const g = svg.append(`g`)
+            .style(`cursor`, `pointer`)
+            .on(`click`, function () {
+              window.selectMilestone(m.id);
+            });
+
+          if (isSel) {
+            g.append(`circle`)
+              .attr(`cx`, pt[0])
+              .attr(`cy`, pt[1])
+              .attr(`r`, 14)
+              .attr(`fill`, `var(--brass-tint)`)
+              .attr(`stroke`, `var(--primary)`)
+              .attr(`stroke-width`, 1.2);
+          }
+
+          g.append(`circle`)
+            .attr(`cx`, pt[0])
+            .attr(`cy`, pt[1])
+            .attr(`r`, isSel ? 6.5 : 4.5)
+            .attr(`fill`, isSel ? `var(--primary)` : `var(--tertiary)`)
+            .attr(`stroke`, `var(--canvas-base)`)
+            .attr(`stroke-width`, 1.4);
+
+          if (isSel || currentMapScope === `atlantic` || filtered.length <= 4) {
+            g.append(`text`)
+              .attr(`x`, pt[0] + 9)
+              .attr(`y`, pt[1] + 4)
+              .attr(`fill`, isSel ? `var(--primary)` : `var(--on-surface)`)
+              .attr(`font-family`, `var(--font-label)`)
+              .attr(`font-size`, isSel ? `11px` : `9.5px`)
+              .attr(`font-weight`, isSel ? `600` : `400`)
+              .text(m.city + ` (` + m.year + `)`);
+          }
+        });
+      }
+
+      /* ================= CAPÍTULO V: MATRIZ DO MITO & QUIZ ================= */
+      window.selectMythCycle = function selectMythCycle(key) {
+        const item = MYTH_CYCLES[key];
+        if (!item) return;
+
+        [`uterino`, `pombal`, `liberal`, `teoria`].forEach(function (k) {
+          const btn = document.getElementById(`myth-tab-` + k);
+          if (btn) {
+            btn.classList.toggle(`btn-active`, k === key);
+            btn.setAttribute(`aria-selected`, k === key ? `true` : `false`);
+          }
+        });
+
+        const panel = document.getElementById(`myth-matrix-panel`);
+        if (!panel) return;
+        panel.innerHTML = `
+          <div><span class="badge badge-brass">${item.tag}</span></div>
+          <h4 style="font-family:var(--font-headline);font-size:var(--subhead-size);margin:0;color:var(--on-surface);">${item.title}</h4>
+          <div class="myth-columns">
+            <div class="myth-col">
+              <h4>Atores e Contexto</h4>
+              <p>${item.actors}</p>
+            </div>
+            <div class="myth-col">
+              <h4>Mecanismo Discursivo</h4>
+              <p>${item.mechanism}</p>
+            </div>
+            <div class="myth-col">
+              <h4>Função Política</h4>
+              <p>${item.function}</p>
+            </div>
+          </div>
+        `;
+      };
+
+      function renderQuiz() {
+        const box = document.getElementById(`quiz-box`);
+        if (!box) return;
+
+        box.innerHTML = QUIZ_ITEMS.map(function (q) {
+          const btns = q.options.map(function (opt) {
+            return `<button type="button" class="btn" id="qbtn-${q.id}-${opt.id}" onclick="answerQuiz('${q.id}', '${opt.id}')">${opt.label}</button>`;
+          }).join(``);
+
+          return `
+            <div class="quiz-question-card">
+              <div style="font-weight:600;color:var(--on-surface);">${q.prompt}</div>
+              <div class="quiz-options">${btns}</div>
+              <div class="quiz-feedback" id="qfb-${q.id}" aria-live="polite"></div>
+            </div>
+          `;
+        }).join(``);
+      }
+
+      window.answerQuiz = function answerQuiz(qId, optId) {
+        const q = QUIZ_ITEMS.find(function (item) { return item.id === qId; });
+        if (!q) return;
+        const chosen = q.options.find(function (o) { return o.id === optId; });
+        if (!chosen) return;
+
+        q.options.forEach(function (o) {
+          const btn = document.getElementById(`qbtn-` + qId + `-` + o.id);
+          if (btn) {
+            btn.classList.toggle(`btn-active`, o.id === optId);
+          }
+        });
+
+        quizAnswered[qId] = chosen.correct;
+
+        const fb = document.getElementById(`qfb-` + qId);
+        if (fb) {
+          fb.textContent = chosen.correct ? q.feedbackOk : q.feedbackErr;
+          fb.classList.add(`is-visible`);
+          fb.classList.toggle(`is-correct`, chosen.correct);
+          fb.classList.toggle(`is-incorrect`, !chosen.correct);
+        }
+
+        const badge = document.getElementById(`quiz-score-badge`);
+        if (badge) {
+          const totalAnswered = Object.keys(quizAnswered).length;
+          const totalCorrect = Object.values(quizAnswered).filter(Boolean).length;
+          badge.textContent = totalCorrect + ` / ` + QUIZ_ITEMS.length + ` acertos (` + totalAnswered + ` verificadas)`;
+          badge.className = totalCorrect === QUIZ_ITEMS.length ? `badge badge-positive` : `badge badge-brass`;
+        }
+      };
+
+      /* ================= INICIALIZAÇÃO ================= */
+      document.addEventListener(`DOMContentLoaded`, function () {
+        if (window.lucide && typeof window.lucide.createIcons === `function`) {
+          window.lucide.createIcons();
+        }
+        window.selectArchZone(`fachada`);
+        window.setMacchinaStage(0);
+        renderDossierCards();
+        window.selectAuthorship(`aquaviva`);
+        renderTimelineList();
+        renderSpotlight();
+        loadMapGeometry();
+        window.selectMythCycle(`uterino`);
+        renderQuiz();
+      });
+    })();
+  </script>
+</body>
+</html>
